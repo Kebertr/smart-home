@@ -1,0 +1,7 @@
+.env
+*.class
+*.json
+__pycache__/
+node_modules/
+/index.html
+!frontend/package.json
