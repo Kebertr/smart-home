@@ -1,0 +1,29 @@
+
+*{box-sizing:border-box}
+body{margin:0;background:#f4f4f8;color:#232033;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100svh;padding:16px}
+main{width:min(100%,420px);background:white;border:1px solid #e6e5ec;border-radius:24px;padding:26px;box-shadow:0 12px 40px #2723430a}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:23px;letter-spacing:-.7px;margin:0 auto 0 0}
+svg{background:#eeeaff;color:#6442cd;padding:8px;border-radius:12px}
+button,select{font:inherit;font-weight:550;color:inherit;background:#f4f3f8;border:1px solid transparent;border-radius:12px;padding:12px;cursor:pointer}
+select{flex:1;background:white;border-color:#dad9e2}
+button{flex:1}
+#refresh{flex:none;font-size:21px;padding:8px 14px}
+button:hover{border-color:#8362df}
+button[aria-pressed=true]{background:#6744d4;color:white}
+:disabled{opacity:.55;cursor:wait}
+#status{font-size:14px;color:#625b76}
+#status[data-on=true]{color:#087356}
+#status[data-on=false]{color:#767285}
+#status[data-on]::before{content:"";display:inline-block;width:8px;height:8px;background:currentColor;border-radius:50%;margin-right:6px}
+fieldset{border:0;margin:10px 0 0;padding:0;min-width:0}
+.section{margin-top:24px;font-weight:600;font-size:15px}
+output{font-variant-numeric:tabular-nums;color:#6242c4}
+#board{height:166px;margin-top:12px;border-radius:14px;touch-action:none;cursor:crosshair;position:relative;background:linear-gradient(transparent,white),linear-gradient(to right,red,yellow,lime,cyan,blue,magenta,red);box-shadow:inset 0 0 0 1px #0001}
+#dot{position:absolute;width:20px;height:20px;transform:translate(-50%,-50%);border:3px solid white;box-shadow:0 0 0 1px #0004,0 1px 5px #0005;border-radius:50%}
+input[type=color]{width:38px;height:30px;padding:0;border:none;background:none;cursor:pointer}
+input[type=range]{width:100%;margin:12px 0 0;accent-color:#6744d4;height:26px;cursor:pointer}
+#message{font-size:14px;color:#a3392c;margin:12px 0 0}
+#message:empty{display:none}
+
+#root{width:min(100%,420px)}
