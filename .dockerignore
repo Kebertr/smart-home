@@ -1,0 +1,12 @@
+*
+!Lamps.java
+!bulb.py
+!frontend/
+frontend/*
+!frontend/*.html
+!frontend/*.json
+!frontend/*.yaml
+!frontend/*.jsx
+!frontend/*.css
+!frontend/*.mjs
+!LampsTest.java
