@@ -1,0 +1,75 @@
+name: Smart Home CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Java API tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: ./test-java.sh
+
+  frontend:
+    name: React build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build --target ui .
+
+  image:
+    name: Build and test image
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build -t smart-home:ci .
+      - run: docker run --rm -i --network none --entrypoint python3 smart-home:ci - < test_lamps.py
+      - name: Prepare server configuration
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          tag="sha-${GITHUB_SHA:0:12}"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          mkdir deployment
+          sed "s|^    build: \.$|    image: \${LAMP_IMAGE:-$image:latest}|" compose.yaml > deployment/compose.yaml
+          cp .env.example deployment/.env.example
+          cd deployment
+          cp .env.example .env
+          test "$(docker compose config --images)" = "$image:latest"
+          test "$(LAMP_IMAGE="$image:$tag" docker compose config --images)" = "$image:$tag"
+      - name: Publish to GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag smart-home:ci "$IMAGE:$TAG"
+          docker tag smart-home:ci "$IMAGE:latest"
+          docker push "$IMAGE:$TAG"
+          docker push "$IMAGE:latest"
+          printf 'Published `%s` and `%s`\n' "$IMAGE:$TAG" "$IMAGE:latest" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload server configuration
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: smart-home-deployment
+          include-hidden-files: true
+          path: |
+            deployment/compose.yaml
+            deployment/.env.example

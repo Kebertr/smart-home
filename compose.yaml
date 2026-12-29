@@ -1,0 +1,10 @@
+services:
+  lamps:
+    build: .
+    env_file: .env
+    environment:
+      PORT: "${PORT}"
+      LISTEN_ADDRESS: "0.0.0.0"
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${PORT}:${PORT}"
+    restart: unless-stopped

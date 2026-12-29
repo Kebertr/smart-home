@@ -124,13 +124,14 @@ git push -u origin main
 ### Run the published image on a server
 
 Use a Linux amd64 host with Docker Engine, Compose v2 or newer and network
-access to both lamps. Copy `compose.ghcr.yaml` and `.env.example` into one
-directory. Create .env as described in Setup, fill in the lamp settings and
-add this line using your actual image name:
+access to both lamps. Open the successful main run in GitHub Actions and
+download the **smart-home-deployment** artifact. Extract it into a dedicated
+server directory. The workflow generates a server version of `compose.yaml`
+using the repository's GHCR image tagged `latest` and includes `.env.example`.
+The source checkout's Compose file remains for local builds.
 
-```dotenv
-LAMP_IMAGE=ghcr.io/owner/repo:latest
-```
+In the extracted directory, copy `.env.example` to `.env` once and fill in the
+lamp settings as described in Setup. Keep this file when updating.
 
 For a private package, sign in once with a GitHub account that can read it.
 Enter a [personal access token (classic) with read:packages](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
@@ -143,14 +144,14 @@ docker login ghcr.io -u YOUR_GITHUB_USERNAME
 Run these commands for the first deployment and each update:
 
 ```sh
-docker compose -f compose.ghcr.yaml pull
-docker compose -f compose.ghcr.yaml up -d
-docker compose -f compose.ghcr.yaml ps
+docker compose pull
+docker compose up -d
+docker compose ps
 curl -fsS http://127.0.0.1:8080/health
 ```
 
 Adjust the health URL if you changed the bind address or port. For rollback,
-set LAMP_IMAGE to the previous sha tag and repeat the commands. Keep the
+add `LAMP_IMAGE=ghcr.io/owner/repo:sha-0123456789ab` to .env using your previous image tag and repeat the commands. Keep the
 default loopback binding when using a reverse proxy on the same host.
 The server does not need the source tree, Java, Python or pnpm installed.
 
